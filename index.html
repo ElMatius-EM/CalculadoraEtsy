@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Rentabilidad (USD a ARS) | Etsy + Printify</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-cyan': 'rgb(22 78 99)',
+                        'brand-cyan-light': 'rgb(6 182 212)',
+                        'profit-green': 'rgb(34 197 94)', 
+                        'cost-red': 'rgb(239 68 68)', 
+                        'offer-yellow': 'rgb(234 179 8)',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        input[type="number"]:focus,
+        select:focus,
+        input[type="checkbox"]:focus {
+            border-color: rgb(6 182 212);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.3);
+            outline: none;
+        }
+
+        .result-price-usd {
+            font-weight: 700;
+            color: white;
+        }
+        .result-price-usd.strategic {
+            font-size: 1.875rem; 
+            color: rgb(52 211 153); 
+        }
+        .result-price-usd.base {
+            font-size: 1.25rem;
+            color: rgb(209 213 219);
+        }
+
+        .ars-label {
+            color: rgb(156 163 175); 
+        }
+        .ars-value {
+            font-weight: 600;
+            color: white;
+        }
+        .ars-value.cost {
+            color: rgb(248 113 113);
+        }
+        .ars-value.net-income {
+            color: rgb(52 211 153);
+        }
+        
+
+        #gananciaNetaFinalARS {
+            font-size: 2.5rem; 
+            font-weight: 800; 
+            line-height: 1.1;
+            display: block;
+            margin-top: 4px;
+        }
+        
+        .ganancia-positiva { color: rgb(34 197 94); } 
+        .ganancia-negativa { color: rgb(239 68 68); } 
+        
+        #gananciaEnOfertaARS {
+            font-size: 1.5rem; /* 2xl */
+            font-weight: 700;
+        }
+        .oferta-positiva { color: rgb(234 179 8); } 
+        .oferta-negativa { color: rgb(239 68 68); } 
+    </style>
+</head>
+
+<body class="bg-gray-900 text-gray-200 font-sans p-4 sm:p-8 min-h-screen">
+
+    <main class="w-full max-w-7xl mx-auto">
+        
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-brand-cyan-light mb-2">
+                Calculadora de Rentabilidad (USD a ARS)
+            </h1>
+            <p class="text-lg text-gray-400">De Etsy a tu bolsillo, sin sorpresas.</p>
+        </header>
+
+        <!-- Principal de la calculadora -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+
+            <!-- Columna 1: Entradas del Usuario -->
+            <section class="lg:col-span-2 bg-gray-800 p-6 rounded-lg shadow-2xl h-fit">
+                <h2 class="text-2xl font-semibold text-white mb-6 border-b border-gray-700 pb-3">
+                    1. Entradas de Costos y Precios
+                </h2>
+                
+                <form id="pricing-form" class="space-y-5">
+                    
+                    <fieldset class="border border-gray-700 p-4 rounded-md">
+                        <legend class="text-sm font-medium text-brand-cyan-light px-1">Costos (USD)</legend>
+                        <div class="space-y-4 pt-2">
+                            <div>
+                                <label for="costoProduccion" class="block text-sm font-medium text-gray-300 mb-1">Costo de Producción (Printify)</label>
+                                <input type="number" id="costoProduccion" step="0.01" placeholder="11.27" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                            <div>
+                                <label for="costoEnvioUSA" class="block text-sm font-medium text-gray-300 mb-1">Costo de Envío a USA</label>
+                                <input type="number" id="costoEnvioUSA" step="0.01" placeholder="7.09" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="border border-gray-700 p-4 rounded-md">
+                        <legend class="text-sm font-medium text-brand-cyan-light px-1">Tipos de Cambio (ARS)</legend>
+                        <div class="space-y-4 pt-2">
+                            <div>
+                                <label for="tipoCambioPago" class="block text-sm font-medium text-gray-300 mb-1">Tipo de Cambio de PAGO (Ej. Dólar Tarjeta)</label>
+                                <input type="number" id="tipoCambioPago" step="1" placeholder="1500" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                            <div>
+                                <label for="tipoCambioCobro" class="block text-sm font-medium text-gray-300 mb-1">Tipo de Cambio de COBRO (Ej. Dólar Cripto)</label>
+                                <input type="number" id="tipoCambioCobro" step="1" placeholder="1400" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset class="border border-gray-700 p-4 rounded-md">
+                        <legend class="text-sm font-medium text-brand-cyan-light px-1">Estrategia de Producto</legend>
+                        <div class="space-y-4 pt-2">
+                            <div>
+                                <label for="margenGanancia" class="block text-sm font-medium text-gray-300 mb-1">Margen de Ganancia Deseado (%)</label>
+                                <input type="number" id="margenGanancia" value="70" step="1" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                            <div>
+                                <label for="tipoProducto" class="block text-sm font-medium text-gray-300 mb-1">Tipo de Producto (Valor Percibido)</label>
+                                <select id="tipoProducto" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white appearance-none">
+                                    <option value="taza">Taza / Cuaderno (1.0x)</option>
+                                    <option value="remera">Remera / T-Shirt (1.1x)</option>
+                                    <option value="funda">Funda de Celular (1.2x)</option>
+                                    <option value="mousepad" selected>Mousepad / Desk Mat (1.3x)</option>
+                                    <option value="buzo">Buzo / Hoodie (1.4x)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                    
+                    <fieldset class="border border-gray-700 p-4 rounded-md">
+                        <legend class="text-sm font-medium text-brand-cyan-light px-1">Simulación Internacional</legend>
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="simularVentaIntl" class="h-5 w-5 bg-gray-700 border-gray-600 rounded text-brand-cyan-light focus:ring-brand-cyan-light">
+                                <label for="simularVentaIntl" class="ml-3 block text-sm font-medium text-gray-200">Simular Venta Internacional</label>
+                            </div>
+                            <div id="intl-shipping-wrapper" class="hidden">
+                                <label for="costoEnvioIntl" class="block text-sm font-medium text-gray-300 mb-1">Costo de Envío Internacional (USD)</label>
+                                <input type="number" id="costoEnvioIntl" step="0.01" placeholder="15.00" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                            </div>
+                        </div>
+                    </fieldset>
+
+                </form>
+            </section>
+
+
+            <section class="lg:col-span-3 space-y-6">
+
+                <div class="bg-gray-800 p-6 rounded-lg shadow-2xl">
+                    <h2 class="text-2xl font-semibold text-white mb-4">
+                        2. Estrategia de Precios en USD (Para tu tienda Etsy)
+                    </h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-brand-cyan p-5 rounded-lg text-center">
+                            <p class="text-sm font-medium text-brand-cyan-light uppercase tracking-wider">Precio Estratégico</p>
+                            <span id="precioEstrategicoUSD" class="block result-price-usd strategic">$0.00</span>
+                        </div>
+                        <div class="bg-gray-700 p-5 rounded-lg text-center">
+                            <p class="text-sm font-medium text-gray-400 uppercase tracking-wider">Precio Mínimo (Base)</p>
+                            <span id="precioMinimoUSD" class="block result-price-usd base">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-lg shadow-2xl">
+                    <h2 class="text-2xl font-semibold text-white mb-5">
+                        3. Análisis de Rentabilidad en Pesos (ARS)
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="ars-label text-lg">Costo Real (Producción + Envío):</span>
+                            <span id="costoRealARS" class="ars-value cost text-lg">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="ars-label text-lg">Ingreso Bruto (en Payoneer):</span>
+                            <span id="ingresoBrutoUSD" class="ars-value text-lg">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="ars-label text-lg">Ingreso Neto (en Mercado Pago):</span>
+                            <span id="ingresoNetoARS" class="ars-value net-income text-lg">$0</span>
+                        </div>
+                        
+                        <hr class="border-gray-600 !my-6">
+
+                        <div class="text-center bg-gray-900 p-6 rounded-lg">
+                            <p class="text-lg font-medium text-brand-cyan-light uppercase tracking-wider">Ganancia Neta Final (en ARS)</p>
+                            <span id="gananciaNetaFinalARS" class="ganancia-positiva">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-800 p-6 rounded-lg shadow-2xl">
+                    <h2 class="text-2xl font-semibold text-white mb-5">
+                        4. Simulación de Descuento
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                        <div>
+                            <label for="descuentoOpcional" class="block text-sm font-medium text-gray-300 mb-1">Aplicar Descuento (%)</label>
+                            <input type="number" id="descuentoOpcional" placeholder="15" step="1" class="w-full bg-gray-700 border border-gray-600 rounded-md p-2.5 text-white">
+                        </div>
+                        <div class="space-y-3">
+                            <p class="flex justify-between text-lg">
+                                <span class="ars-label">Precio Final Cliente (USD):</span>
+                                <span id="precioConDescuentoUSD" class="ars-value">$0.00</span>
+                            </p>
+                            <p class="flex justify-between text-lg">
+                                <span class="ars-label">Tu Ganancia en Oferta (ARS):</span>
+                                <span id="gananciaEnOfertaARS" class="oferta-positiva">$0</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const multiplicadores = {
+                'taza': 1.0,
+                'remera': 1.1,
+                'funda': 1.2,
+                'mousepad': 1.3,
+                'buzo': 1.4
+            };
+            
+            // Comisiones de Etsy
+            const COMISION_FIJA_ETSY = 0.50; // $0.20 (Publicación) + $0.30 (Procesamiento)
+            const COMISION_VARIABLE_ETSY = 0.13; // 6.5% (Transacción) + 6.5% (Procesamiento)
+            const DIVISOR_PRECIO_ETSY = 1 - COMISION_VARIABLE_ETSY; // 0.87
+
+            const FACTOR_PLATAFORMA_COBRO = 0.971; // 1 - 2.9% de comisión
+
+            
+            // Inputs
+            const costoProduccionEl = document.getElementById('costoProduccion');
+            const costoEnvioUSAEl = document.getElementById('costoEnvioUSA');
+            const margenGananciaEl = document.getElementById('margenGanancia');
+            const tipoProductoEl = document.getElementById('tipoProducto');
+            const tipoCambioPagoEl = document.getElementById('tipoCambioPago');
+            const tipoCambioCobroEl = document.getElementById('tipoCambioCobro');
+            const simularVentaIntlEl = document.getElementById('simularVentaIntl');
+            const costoEnvioIntlEl = document.getElementById('costoEnvioIntl');
+            const intlShippingWrapper = document.getElementById('intl-shipping-wrapper');
+            const descuentoOpcionalEl = document.getElementById('descuentoOpcional');
+
+            const allInputs = [
+                costoProduccionEl, costoEnvioUSAEl, margenGananciaEl, tipoProductoEl,
+                tipoCambioPagoEl, tipoCambioCobroEl, simularVentaIntlEl, 
+                costoEnvioIntlEl, descuentoOpcionalEl
+            ];
+
+            // Outputs
+            const precioEstrategicoUSDEl = document.getElementById('precioEstrategicoUSD');
+            const precioMinimoUSDEl = document.getElementById('precioMinimoUSD');
+            const costoRealARSEl = document.getElementById('costoRealARS');
+            const ingresoBrutoUSDEl = document.getElementById('ingresoBrutoUSD');
+            const ingresoNetoARSEl = document.getElementById('ingresoNetoARS');
+            const gananciaNetaFinalARSEl = document.getElementById('gananciaNetaFinalARS');
+            const precioConDescuentoUSDEl = document.getElementById('precioConDescuentoUSD');
+            const gananciaEnOfertaARSEl = document.getElementById('gananciaEnOfertaARS');
+
+            const formatUSD = (num) => `$${(parseFloat(num) || 0).toFixed(2)}`;
+            const formatARS = (num) => `$${(parseFloat(num) || 0).toLocaleString('es-AR', { maximumFractionDigits: 0, minimumFractionDigits: 0 })}`;
+
+            // ---  FUNCIÓN PRINCIPAL ---
+            function calcularTodo() {
+                try {
+
+                    const costoProduccion = parseFloat(costoProduccionEl.value) || 0;
+                    const costoEnvioUSA = parseFloat(costoEnvioUSAEl.value) || 0;
+                    const margenGanancia = (parseFloat(margenGananciaEl.value) || 70) / 100;
+                    const tipoProducto = tipoProductoEl.value;
+                    const multiplicador = multiplicadores[tipoProducto] || 1.0;
+                    
+                    const tipoCambioPago = parseFloat(tipoCambioPagoEl.value) || 0;
+                    const tipoCambioCobro = parseFloat(tipoCambioCobroEl.value) || 0;
+                    
+                    const esVentaIntl = simularVentaIntlEl.checked;
+                    const costoEnvioIntl = parseFloat(costoEnvioIntlEl.value) || 0;
+                    const descuento = (parseFloat(descuentoOpcionalEl.value) || 0) / 100;
+
+
+                    if (esVentaIntl) {
+                        intlShippingWrapper.classList.remove('hidden');
+                    } else {
+                        intlShippingWrapper.classList.add('hidden');
+                    }
+
+
+                    const costoTotalUSA = costoProduccion + costoEnvioUSA;
+                    const costoConMargen = costoTotalUSA * (1 + margenGanancia);
+                    const precioMinimoUSD = (costoConMargen + COMISION_FIJA_ETSY) / DIVISOR_PRECIO_ETSY;
+                    const precioEstrategicoUSD = precioMinimoUSD * multiplicador;
+
+
+                    precioEstrategicoUSDEl.textContent = formatUSD(precioEstrategicoUSD);
+                    precioMinimoUSDEl.textContent = formatUSD(precioMinimoUSD);
+
+                    const costoEnvioActual = esVentaIntl ? costoEnvioIntl : costoEnvioUSA;
+                    const costoTotalActual = costoProduccion + costoEnvioActual;
+                    
+
+                    const totalPagadoPorCliente = esVentaIntl ? (precioEstrategicoUSD + costoEnvioIntl) : precioEstrategicoUSD;
+                    
+
+                    const costoRealARS = costoTotalActual * tipoCambioPago;
+                    
+                    const comisionesEtsy = (totalPagadoPorCliente * COMISION_VARIABLE_ETSY) + COMISION_FIJA_ETSY;
+                    const ingresoBrutoUSD = totalPagadoPorCliente - comisionesEtsy;
+                    
+                    const ingresoNetoARS = (ingresoBrutoUSD * FACTOR_PLATAFORMA_COBRO) * tipoCambioCobro;
+                    
+                    const gananciaNetaFinalARS = ingresoNetoARS - costoRealARS;
+
+                    costoRealARSEl.textContent = formatARS(costoRealARS);
+                    ingresoBrutoUSDEl.textContent = formatUSD(ingresoBrutoUSD);
+                    ingresoNetoARSEl.textContent = formatARS(ingresoNetoARS);
+                    gananciaNetaFinalARSEl.textContent = formatARS(gananciaNetaFinalARS);
+
+                    gananciaNetaFinalARSEl.classList.toggle('ganancia-positiva', gananciaNetaFinalARS > 0);
+                    gananciaNetaFinalARSEl.classList.toggle('ganancia-negativa', gananciaNetaFinalARS <= 0);
+
+                    const precioItemConDescuento = precioEstrategicoUSD * (1 - descuento);
+                    
+                    const totalClienteConDescuento = esVentaIntl ? (precioItemConDescuento + costoEnvioIntl) : precioItemConDescuento;
+
+                    const comisionesOferta = (totalClienteConDescuento * COMISION_VARIABLE_ETSY) + COMISION_FIJA_ETSY;
+                    const ingresoBrutoOfertaUSD = totalClienteConDescuento - comisionesOferta;
+                    const ingresoNetoOfertaARS = (ingresoBrutoOfertaUSD * FACTOR_PLATAFORMA_COBRO) * tipoCambioCobro;
+                    
+                    const gananciaEnOfertaARS = ingresoNetoOfertaARS - costoRealARS;
+                    
+                    precioConDescuentoUSDEl.textContent = formatUSD(totalClienteConDescuento);
+                    gananciaEnOfertaARSEl.textContent = formatARS(gananciaEnOfertaARS);
+                    
+                    gananciaEnOfertaARSEl.classList.toggle('oferta-positiva', gananciaEnOfertaARS > 0);
+                    gananciaEnOfertaARSEl.classList.toggle('oferta-negativa', gananciaEnOfertaARS <= 0);
+
+                } catch (error) {
+                    console.error("Error en el cálculo:", error);
+                }
+            }
+
+            allInputs.forEach(input => {
+                input.addEventListener('input', calcularTodo);
+            });
+          
+            calcularTodo();
+        });
+    </script>
+
+</body>
+</html>
